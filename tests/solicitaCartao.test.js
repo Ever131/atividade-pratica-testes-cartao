@@ -60,6 +60,78 @@ describe("B. Consulta de inadimplencia", () => {
   });
 });
 
+describe("C. Análise da renda", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    consultarInadimplencia.mockReturnValue(false);
+  });
+
+  test("reprova cliente adimplente com renda inferior a R$ 1.500", () => {
+    const resultado = solicitarCartao(
+      "Lucas Ferreira",
+      25,
+      "12345678901",
+      1499.99
+    );
+
+    expect(resultado.modalidade).toBe("Não aprovado");
+    expect(resultado.limite).toBe(0);
+    expect(resultado.motivo).toBe("Renda insuficiente");
+  });
+
+  test("aprova modalidade Padrão com renda exatamente igual a R$ 1.500", () => {
+    const resultado = solicitarCartao(
+      "Lucas Ferreira",
+      25,
+      "12345678901",
+      1500
+    );
+
+    expect(resultado.modalidade).toBe("Padrão");
+    expect(resultado.limite).toBe(1500);
+    expect(resultado.motivo).toBe("Solicitação aprovada");
+  });
+
+  test("aprova modalidade Padrão com renda de R$ 4.999,99", () => {
+    const resultado = solicitarCartao(
+      "Lucas Ferreira",
+      25,
+      "12345678901",
+      4999.99
+    );
+
+    expect(resultado.modalidade).toBe("Padrão");
+    expect(resultado.limite).toBe(1500);
+    expect(resultado.motivo).toBe("Solicitação aprovada");
+  });
+
+  test("aprova modalidade Premium com renda exatamente igual a R$ 5.000", () => {
+    const resultado = solicitarCartao(
+      "Lucas Ferreira",
+      25,
+      "12345678901",
+      5000
+    );
+
+    expect(resultado.modalidade).toBe("Premium");
+    expect(resultado.limite).toBe(10000);
+    expect(resultado.motivo).toBe("Solicitação aprovada");
+  });
+
+  test("aprova modalidade Premium com renda superior a R$ 5.000", () => {
+    const resultado = solicitarCartao(
+      "Lucas Ferreira",
+      25,
+      "12345678901",
+      8000
+    );
+
+    expect(resultado.modalidade).toBe("Premium");
+    expect(resultado.limite).toBe(10000);
+    expect(resultado.motivo).toBe("Solicitação aprovada");
+  });
+});
+
 describe("D. Retorno da função", () => {
   beforeEach(() => {
     jest.clearAllMocks();
