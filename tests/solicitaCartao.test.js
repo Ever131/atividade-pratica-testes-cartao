@@ -3,13 +3,15 @@
 // ==========================================
 
 // Informe o número do grupo:
-const grupo = "GRUPO XX";
+const grupo = "GRUPO 10";
 
 // Informe os nomes completos dos integrantes:
 const integrantes = [
-  "Nome completo do aluno 1",
-  "Nome completo do aluno 2",
-  "Nome completo do aluno 3"
+  "Kelvin Sammer Gonçalves Marques",
+  "Jonathan Oliveira Silva",
+  "José Welligton Rodrigues da Silva",
+  "Rafael Hebert de Menezes Paixão",
+  "Everlir Richardson da Silva"
 ];
 
 console.log(`Executando testes do ${grupo}`);
@@ -18,15 +20,49 @@ console.log(`Integrantes: ${integrantes.join(", ")}`);
 // ==========================================
 // TESTES AUTOMATIZADOS
 // ==========================================
-
 const { solicitarCartao } = require("../src/solicitaCartao");
 const { consultarInadimplencia } = require("../src/consultaCliente");
 
-jest.mock("../src/consultaCliente");
+jest.mock("../src/consultaCliente", () => ({
+  consultarInadimplencia: jest.fn()
+}));
+
+describe("B. Consulta de inadimplencia", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  test("nega a solicitacao quando o cliente esta inadimplente", () => {
+    consultarInadimplencia.mockReturnValue(true);
+
+    const resultado = solicitarCartao("Ana Souza", 30, "12345678901", 2500);
+
+    expect(resultado.modalidade).toBe("Não aprovado");
+    expect(resultado.limite).toBe(0);
+  });
+
+  test("encaminha o CPF informado para consultarInadimplencia", () => {
+    consultarInadimplencia.mockReturnValue(false);
+    const cpf = "98765432100";
+
+    solicitarCartao("Carlos Lima", 28, cpf, 3000);
+
+    expect(consultarInadimplencia).toHaveBeenCalledWith(cpf);
+  });
+
+  test("impede aprovacao mesmo com renda Premium se houver inadimplencia", () => {
+    consultarInadimplencia.mockReturnValue(true);
+
+    const resultado = solicitarCartao("Marina Dias", 40, "11122233344", 10000);
+
+    expect(resultado.modalidade).toBe("Não aprovado");
+    expect(resultado.limite).toBe(0);
+  });
+});
 
 describe("D. Retorno da função", () => {
   beforeEach(() => {
-    jest.resetAllMocks();
+    jest.clearAllMocks();
     consultarInadimplencia.mockReturnValue(false);
   });
 
@@ -39,14 +75,12 @@ describe("D. Retorno da função", () => {
     "13. retorna nome, modalidade, limite e motivo (%s)",
     (_cenario, inadimplente, renda, modalidade, limite) => {
       consultarInadimplencia.mockReturnValue(inadimplente);
-
       const resultado = solicitarCartao(
         "Maria Oliveira",
         30,
         "12345678900",
         renda
       );
-
       expect(resultado).toStrictEqual({
         nome: "Maria Oliveira",
         modalidade,
@@ -65,14 +99,12 @@ describe("D. Retorno da função", () => {
     "14. remove os espaços no início e no final do nome (%s)",
     (_cenario, inadimplente, renda) => {
       consultarInadimplencia.mockReturnValue(inadimplente);
-
       const resultado = solicitarCartao(
         "   Maria Oliveira   ",
         30,
         "12345678900",
         renda
       );
-
       expect(resultado.nome).toBe("Maria Oliveira");
     }
   );
